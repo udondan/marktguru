@@ -41,6 +41,7 @@ Originally forked from [manmal/marktguru-cli](https://github.com/manmal/marktgur
 - [Query Syntax (Observed)](#query-syntax-observed)
 - [Notes on `login`](#notes-on-login)
 - [Config Location](#config-location)
+- [Security and contributing](#security-and-contributing)
 - [Disclaimer](#disclaimer)
 
 ---
@@ -358,6 +359,13 @@ and keep it in memory only.
 Without a ZIP code, searches use 10115 (Berlin) in Germany and 1010 (Vienna)
 in Austria. Germany is the default country since version 1.2.0; config files
 of older versions that don't name a country keep Austria.
+
+## Security and contributing
+
+Report vulnerabilities as described in
+[SECURITY.md](https://github.com/udondan/marktguru/blob/main/SECURITY.md).
+Setup, tests and commit rules are in
+[CONTRIBUTING.md](https://github.com/udondan/marktguru/blob/main/CONTRIBUTING.md).
 
 ## Disclaimer
 
