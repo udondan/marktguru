@@ -183,7 +183,8 @@ n8n, Node-RED or a dashboard can query deals without spawning the CLI.
 ```bash
 marktguru serve                    # http://127.0.0.1:3000
 marktguru serve --port 0           # pick a free port, printed to stderr
-MARKTGURU_SERVE_TOKEN=secret marktguru serve --host 0.0.0.0
+export MARKTGURU_SERVE_TOKEN="$(openssl rand -hex 32)"  # at least 32 characters
+marktguru serve --host 0.0.0.0     # clients send "Authorization: Bearer $MARKTGURU_SERVE_TOKEN"
 ```
 
 | Endpoint      | Parameters                                 | Response                              |
@@ -208,6 +209,8 @@ Security model:
   CLI for `login`, `set-zip` and `set-country`.
 - Listens on `127.0.0.1` by default. Any other `--host` requires a token
   (`--token` or `MARKTGURU_SERVE_TOKEN`), sent as `Authorization: Bearer <token>`.
+  A token must be at least 32 characters long, for example from
+  `openssl rand -hex 32`.
 - On loopback, requests whose `Host` isn't `127.0.0.1`, `localhost` or
   `[::1]` with the server's port are rejected, against DNS rebinding.
 - Requests with an `Origin` other than the server's own are rejected, and no

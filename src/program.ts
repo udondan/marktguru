@@ -168,7 +168,8 @@ function registerServeCommand(program: Command): void {
       [
         '',
         'Security:',
-        '  Listens on 127.0.0.1 by default. Any other address requires a token.',
+        '  Listens on 127.0.0.1 by default. Any other address requires a token',
+        '  of at least 32 characters, e.g. from `openssl rand -hex 32`.',
         '  Requests with a foreign Origin, or a Host other than the loopback',
         '  address on a loopback bind, are rejected. No endpoint changes the',
         '  config or returns the API key.',
