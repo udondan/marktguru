@@ -261,6 +261,7 @@ curl 'http://127.0.0.1:3000/search?q=Milch&limit=5'
 It is read-only (no login, no config changes, never returns the API key) and
 listens on `127.0.0.1` by default. Any other `--host` requires a token via
 `--token` or `MARKTGURU_SERVE_TOKEN`, sent as `Authorization: Bearer <token>`.
+A token must be at least 32 characters long (`openssl rand -hex 32`).
 Requests with a foreign `Origin`, or a non-loopback `Host` on a loopback bind,
 get 403. Errors use `{"success": false, "error": "..."}`.
 

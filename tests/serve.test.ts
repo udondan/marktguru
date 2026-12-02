@@ -20,6 +20,10 @@ const home = await isolateHome();
 const { startServer } = await import('../dist/commands/serve.js');
 const { saveConfig } = await import('../dist/config.js');
 
+// Tokens need at least 32 characters.
+const TOKEN = 't'.repeat(64);
+const ENV_TOKEN = 'e'.repeat(32);
+
 interface HttpResponse {
   status: number;
   headers: Record<string, string | string[] | undefined>;
@@ -255,9 +259,9 @@ test('rejects foreign Origin headers', async () => {
 });
 
 test('requires the bearer token when one is set', async () => {
-  const url = await serve({ token: 'secret' });
+  const url = await serve({ token: TOKEN });
 
-  for (const authorization of [undefined, 'Bearer wrong', 'secret']) {
+  for (const authorization of [undefined, 'Bearer wrong', TOKEN]) {
     const headers: Record<string, string> = authorization
       ? { authorization }
       : {};
@@ -267,9 +271,23 @@ test('requires the bearer token when one is set', async () => {
   }
 
   const ok = await call(`${url}/health`, {
-    headers: { authorization: 'Bearer secret' },
+    headers: { authorization: `Bearer ${TOKEN}` },
   });
   assert.equal(ok.status, 200);
+});
+
+test('refuses tokens shorter than 32 characters', async () => {
+  for (const host of ['127.0.0.1', '0.0.0.0']) {
+    await assert.rejects(
+      startServer({ host, port: 0, token: TOKEN.slice(0, 31) }),
+      { message: /at least 32 characters long.*openssl rand -hex 32/ },
+    );
+  }
+  const url = await serve({ token: TOKEN.slice(0, 32) });
+  const res = await call(`${url}/health`, {
+    headers: { authorization: `Bearer ${TOKEN.slice(0, 32)}` },
+  });
+  assert.equal(res.status, 200);
 });
 
 test('non-loopback hosts need a token and skip the Host check', async () => {
@@ -280,9 +298,9 @@ test('non-loopback hosts need a token and skip the Host check', async () => {
     message: /without a token/,
   });
 
-  const url = await serve({ host: '0.0.0.0', token: 'secret' });
+  const url = await serve({ host: '0.0.0.0', token: TOKEN });
   const res = await call(`${url}/health`, {
-    headers: { authorization: 'Bearer secret', host: 'my-server.lan' },
+    headers: { authorization: `Bearer ${TOKEN}`, host: 'my-server.lan' },
   });
   assert.equal(res.status, 200);
 });
@@ -323,11 +341,11 @@ test('serve command listens and stops on SIGTERM', async () => {
 
 test('serve command stops on SIGINT and reads the token from the env', async () => {
   const env: Record<string, string> = {};
-  env.MARKTGURU_SERVE_TOKEN = 'from-env';
+  env.MARKTGURU_SERVE_TOKEN = ENV_TOKEN;
   const child = await spawnServer(home, ['--port', '0'], env);
   const denied = await call(`${child.url}/health`);
   const ok = await call(`${child.url}/health`, {
-    headers: { authorization: 'Bearer from-env' },
+    headers: { authorization: `Bearer ${ENV_TOKEN}` },
   });
 
   assert.equal(denied.status, 401);
@@ -338,5 +356,11 @@ test('serve command stops on SIGINT and reads the token from the env', async () 
 test('serve command refuses a public host without a token', async () => {
   await assert.rejects(spawnServer(home, ['--host', '0.0.0.0']), {
     message: /exited with 1: Error: Refusing to listen on 0\.0\.0\.0/,
+  });
+});
+
+test('serve command refuses a short token', async () => {
+  await assert.rejects(spawnServer(home, ['--port', '0', '--token', 'short']), {
+    message: /exited with 1: Error: The token must be at least 32 characters/,
   });
 });

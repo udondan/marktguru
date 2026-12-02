@@ -13,6 +13,10 @@ export const DEFAULT_PORT = 3000;
 
 const LOOPBACK_HOSTS = ['127.0.0.1', '::1', 'localhost'];
 
+// Failed attempts are not rate limited, so a token has to be long enough
+// that it can't be guessed.
+export const MIN_TOKEN_LENGTH = 32;
+
 export interface ServeOptions {
   host?: string;
   port?: number;
@@ -164,6 +168,11 @@ export async function startServer(
   if (!loopback && !token) {
     throw new Error(
       `Refusing to listen on ${host} without a token. Pass --token or set MARKTGURU_SERVE_TOKEN.`,
+    );
+  }
+  if (token && token.length < MIN_TOKEN_LENGTH) {
+    throw new Error(
+      `The token must be at least ${MIN_TOKEN_LENGTH} characters long. Generate one with \`openssl rand -hex 32\`.`,
     );
   }
 
