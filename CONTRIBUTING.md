@@ -9,7 +9,7 @@ used for `npm pack` and `npm publish`.
 
 ```sh
 mise install
-make install   # bun install --frozen-lockfile
+mise run install   # bun install --frozen-lockfile
 ```
 
 Run the CLI from a checkout:
@@ -21,16 +21,19 @@ bun run start --help   # Node, from dist/, needs a build first
 
 ## Checks
 
-The Make targets are what CI runs in `.github/workflows/test.yml`:
+The mise tasks in `mise.toml` are what CI runs in `.github/workflows/test.yml`.
+`mise tasks` lists all of them:
 
 ```sh
-make eslint             # build, then lint with ESLint
-make lint-tools         # build, then lint the MCP tool descriptions (TDQS)
-make format             # prettier --write .
-make test               # build, then all tests under c8, including live tests
-make test-unit          # the same without the live tests
-make validate-package   # npm pack and check the tarball contents
+mise run eslint             # build, then lint with ESLint
+mise run lint-tools         # build, then lint the MCP tool descriptions (TDQS)
+mise run format             # prettier --write .
+mise run test               # build, then all tests under c8, including live tests
+mise run test-unit          # the same without the live tests
+mise run validate-package   # npm pack and check the tarball contents
 ```
+
+Longer task logic lives in `scripts/`.
 
 CI also runs these, and all of them must report nothing:
 
@@ -50,8 +53,8 @@ scoped to the single rule and file, with a comment that says why.
 
 ## Tests
 
-The tests import the compiled `dist/`, so always run them through `make test`,
-`make test-unit` or the package scripts, which build first. A bare
+The tests import the compiled `dist/`, so always run them through `mise run test`,
+`mise run test-unit` or the package scripts, which build first. A bare
 `node --test` tests whatever build is lying around. One file or one test:
 
 ```sh
@@ -68,10 +71,10 @@ temporary directory before importing `dist/` (see `tests/helpers.ts`), so they
 never touch your `~/.marktguru`.
 
 Coverage must stay at 100 % of lines, branches, functions and statements. c8
-fails both `make test` and `make test-unit` below that (`.c8rc.json`), and
+fails both `mise run test` and `mise run test-unit` below that (`.c8rc.json`), and
 Codecov requires 100 % patch coverage on pull requests. The offline tests
 alone must reach it, because the Coverage workflow uploads the results of
-`make test-unit` from `main`. Remove unreachable branches instead of adding
+`mise run test-unit` from `main`. Remove unreachable branches instead of adding
 `c8 ignore` comments.
 
 ## The real service
@@ -82,8 +85,8 @@ tests can't notice that, so `tests/live.test.ts` runs the built CLI end to end
 against the live sites of both countries, with an isolated `HOME`. Live tests
 have names starting with `live:`.
 
-`make test` runs them and needs network access. `make test-unit` skips them.
-CI runs `make test` in the `test` job, one run at a time: the jobs of the Test
+`mise run test` runs them and needs network access. `mise run test-unit` skips them.
+CI runs `mise run test` in the `test` job, one run at a time: the jobs of the Test
 workflow wait for their turn through boarding-gate.
 
 Keep requests to Marktguru to what you need to check a change. Don't run the
@@ -103,8 +106,8 @@ use.
 - Results go to stdout. `--explain` and every warning go to stderr, so JSON
   output stays pipeable. In `marktguru mcp`, stdout carries the protocol, so
   nothing in the search path may write to it.
-- `make validate-package` checks a fixed list of files. Extend it when you add
-  a module under `src/`.
+- `mise run validate-package` checks a fixed list of files in
+  `scripts/validate-package.sh`. Extend it when you add a module under `src/`.
 - When the code or the build starts to depend on a new file, add it to the
   `code` filter of the `changes` job in `.github/workflows/test.yml`. Otherwise
   the tests are skipped on pull requests that only change that file.

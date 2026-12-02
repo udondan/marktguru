@@ -138,13 +138,14 @@ Dev mode (TS directly, run by Bun):
 bun run dev --help
 ```
 
-Lint, format and test (same targets CI runs):
+Lint, format and test (the same [mise](https://mise.jdx.dev) tasks CI runs,
+`mise tasks` lists all of them):
 
 ```bash
-make eslint
-make format
-make test
-make validate-package
+mise run eslint
+mise run format
+mise run test
+mise run validate-package
 ```
 
 ## Search Options
@@ -305,8 +306,8 @@ which starts it on demand and passes its tools on to the connected clients.
 
    The profile keeps the image at the version it had when it was added. Run
    `profile server add` again to update. From a clone of this repository,
-   `make docker` builds the image locally and does the same
-   (`make docker-register PROFILE=<id>` for another profile).
+   `mise run docker` builds the image locally and does the same
+   (`mise run docker-register <id>` for another profile).
 
 2. Optionally set the default country and ZIP code (Germany and 10115
    otherwise):
