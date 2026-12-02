@@ -1,6 +1,6 @@
 import { homedir } from 'os';
 import { join } from 'path';
-import { readFile, writeFile, mkdir } from 'fs/promises';
+import { readFile, writeFile, mkdir, chmod } from 'fs/promises';
 
 export interface Config {
   apiKey?: string;
@@ -84,11 +84,17 @@ export async function getConfig(): Promise<LoadedConfig> {
 
 // Writes only to the config file, environment overrides are not persisted.
 // The country is always written, so it stays the same when the default
-// changes.
+// changes. The file holds the API key and the ZIP code, so only the user may
+// read it. The modes of mkdir and writeFile only apply to new entries, chmod
+// also fixes those written by older versions.
 export async function saveConfig(config: Partial<Config>): Promise<void> {
-  await mkdir(CONFIG_DIR, { recursive: true });
+  await mkdir(CONFIG_DIR, { recursive: true, mode: 0o700 });
+  await chmod(CONFIG_DIR, 0o700);
   const file = await readConfigFile();
   const merged = { country: fallbackCountry(file), ...file, ...config };
   const { configPath: _configPath, ...persisted } = merged;
-  await writeFile(CONFIG_FILE, JSON.stringify(persisted, null, 2));
+  await writeFile(CONFIG_FILE, JSON.stringify(persisted, null, 2), {
+    mode: 0o600,
+  });
+  await chmod(CONFIG_FILE, 0o600);
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, writeFile, rm, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, rm, mkdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isolateHome } from './helpers.ts';
 
@@ -129,6 +129,26 @@ test('saveConfig stores the default country in a new config file', async () => {
 
   const persisted: unknown = JSON.parse(await readFile(configFile, 'utf-8'));
   assert.deepEqual(persisted, { country: 'de', apiKey: 'de-key' });
+});
+
+async function permissions(path: string): Promise<number> {
+  return (await stat(path)).mode & 0o777;
+}
+
+test('saveConfig makes the directory and file readable only by the user', async () => {
+  await saveConfig({ apiKey: 'secret-key' });
+  assert.equal(await permissions(configDir), 0o700);
+  assert.equal(await permissions(configFile), 0o600);
+});
+
+test('saveConfig restricts an existing directory and file', async () => {
+  await mkdir(configDir, { recursive: true, mode: 0o755 });
+  await writeFile(configFile, '{}', { mode: 0o644 });
+  assert.equal(await permissions(configFile), 0o644);
+
+  await saveConfig({ zipCode: '1020' });
+  assert.equal(await permissions(configDir), 0o700);
+  assert.equal(await permissions(configFile), 0o600);
 });
 
 test('defaultZipCode depends on the country', () => {
