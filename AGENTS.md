@@ -70,7 +70,7 @@ These are the things that are easy to break without noticing.
   `search()` fallback in `src/api.ts`.
 - **ESLint covers `src/` and `tests/`** via the `tsconfig-lint.json` and
   `tsconfig-tests.json` projects. Linting the tests needs `dist/*.d.ts`, so
-  `make eslint` builds first. A new `.ts` file anywhere else makes type-aware
+  `mise run eslint` builds first. A new `.ts` file anywhere else makes type-aware
   linting fail.
 - **Source maps stay out of the package.** They are built for coverage and
   excluded via `!dist/**/*.map` in `files`.
@@ -80,10 +80,10 @@ These are the things that are easy to break without noticing.
 
 ## Docker
 
-`Dockerfile` copies the prebuilt `dist/` (`make docker-build` builds it
-first) and installs the runtime dependencies with Bun from `bun.lock`.
+`Dockerfile` copies the prebuilt `dist/` (`mise run docker-build` builds
+it first) and installs the runtime dependencies with Bun from `bun.lock`.
 Without arguments the image runs `mcp`. `docker-mcp.yml` is the server
-definition for the Docker MCP Toolkit, `make docker-register [PROFILE=<id>]`
+definition for the Docker MCP Toolkit, `mise run docker-register [<profile>]`
 adds it to a profile. The `docker` CI job builds the image and lists its tools
 through the gateway; `publish.yml` pushes `udondan/marktguru` multi-arch to
 Docker Hub on release (environment `docker-hub`, secret `DOCKERHUB_TOKEN`,

@@ -4,6 +4,11 @@ name: Test
 permissions:
   contents: read
 
+# The jobs install only the tools they need (install_args). Without this,
+# `mise run` would install the rest of mise.toml as well.
+env:
+  MISE_TASK_RUN_AUTO_INSTALL: "false"
+
 on:
   pull_request:
     branches:
@@ -59,7 +64,7 @@ jobs:
               - package.json
               - bun.lock
               - mise.toml
-              - Makefile
+              - scripts/**
               - tsconfig*.json
               - eslint.config.js
               - .prettierrc
@@ -106,13 +111,13 @@ jobs:
           install_args: node bun # versions from mise.toml
 
       - name: Install dependencies
-        run: make install
+        run: mise run install
 
       - name: Linting
-        run: make eslint
+        run: mise run eslint
 
       - name: Test
-        run: make test
+        run: mise run test
 
       # Lints the tool descriptions the MCP server lists with the deterministic
       # checks of Glama's Tool Definition Quality Score (TDQS). Warnings fail
@@ -120,7 +125,7 @@ jobs:
       - name: Lint the MCP tool descriptions
         run: |
           status=0
-          make lint-tools TDQS_ARGS="--format markdown --output tdqs.md" || status=$?
+          mise run lint-tools --format markdown --output tdqs.md || status=$?
           cat tdqs.md
           cat tdqs.md >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
@@ -136,7 +141,7 @@ jobs:
           files: coverage/lcov.info
 
       - name: Validate package
-        run: make validate-package
+        run: mise run validate-package
 
   # Builds the image and runs it the way the Docker MCP Toolkit does, through
   # a profile and the gateway. Listing the tools doesn't call Marktguru.
@@ -168,17 +173,17 @@ jobs:
           docker mcp version
 
       - name: Install dependencies
-        run: make install
+        run: mise run install
 
       # Compiles dist/, then builds the image from it.
-      - run: make docker-build
+      - run: mise run docker-build
 
       - name: Run the CLI in the image
         run: |
           docker run --rm udondan/marktguru --version
           docker run --rm udondan/marktguru --help
 
-      - run: make docker-register PROFILE=ci
+      - run: mise run docker-register ci
 
       # The gateway only verifies signatures of images under mcp/, and finds
       # the locally built image without pulling it.

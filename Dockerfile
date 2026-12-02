@@ -1,4 +1,4 @@
-# Expects a compiled dist/ next to it: `make docker-build` builds it first.
+# Expects a compiled dist/ next to it: `mise run docker-build` builds it first.
 # TypeScript and the rest of the dev tooling stay out of the Docker build.
 
 # Runtime dependencies exactly as locked. Same Bun version as in mise.toml.

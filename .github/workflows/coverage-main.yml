@@ -13,6 +13,11 @@ on:
 
 permissions: {}
 
+# The jobs install only the tools they need (install_args). Without this,
+# `mise run` would install the rest of mise.toml as well.
+env:
+  MISE_TASK_RUN_AUTO_INSTALL: "false"
+
 concurrency:
   group: coverage-${{ github.ref }}
   cancel-in-progress: false
@@ -35,10 +40,10 @@ jobs:
           install_args: node bun # versions from mise.toml
 
       - name: Install dependencies
-        run: make install
+        run: mise run install
 
       - name: Test
-        run: make test-unit
+        run: mise run test-unit
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1

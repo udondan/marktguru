@@ -1,5 +1,5 @@
 # Server definition for the Docker MCP Toolkit.
-# Add it to a profile with `make docker-register` (see README, section Docker MCP Toolkit).
+# Add it to a profile with `mise run docker-register` (see README, section Docker MCP Toolkit).
 name: marktguru
 type: server
 image: udondan/marktguru:latest
