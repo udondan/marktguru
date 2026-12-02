@@ -183,7 +183,8 @@ n8n, Node-RED or a dashboard can query deals without spawning the CLI.
 ```bash
 marktguru serve                    # http://127.0.0.1:3000
 marktguru serve --port 0           # pick a free port, printed to stderr
-MARKTGURU_SERVE_TOKEN=secret marktguru serve --host 0.0.0.0
+export MARKTGURU_SERVE_TOKEN="$(openssl rand -hex 32)"  # at least 32 characters
+marktguru serve --host 0.0.0.0     # clients send "Authorization: Bearer $MARKTGURU_SERVE_TOKEN"
 ```
 
 | Endpoint      | Parameters                                 | Response                              |
