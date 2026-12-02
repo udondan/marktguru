@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.4.1](https://github.com/udondan/marktguru/compare/v1.4.0...v1.4.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* mark Marktguru text in MCP results as untrusted data ([#151](https://github.com/udondan/marktguru/issues/151)) ([9639647](https://github.com/udondan/marktguru/commit/963964783d21bf94d01709bc2a6c170b1bcc0061))
+* require a serve token of at least 32 characters ([#149](https://github.com/udondan/marktguru/issues/149)) ([b674072](https://github.com/udondan/marktguru/commit/b674072b80a049bb3a8a325f10f9f924acb60334))
+* write the config file with mode 0600 ([#148](https://github.com/udondan/marktguru/issues/148)) ([d42830f](https://github.com/udondan/marktguru/commit/d42830f1eddcec6f9b591aa18f66f85d9420f9a4))
+
 ## [1.4.0](https://github.com/udondan/marktguru/compare/v1.3.0...v1.4.0) (2026-11-27)
 
 
