@@ -27,8 +27,9 @@ RUN apk upgrade --no-cache \
        /root/.npm
 
 # The API key is fetched on the first search and kept in
-# /home/node/.marktguru for the lifetime of the container.
-USER node
+# /home/node/.marktguru for the lifetime of the container. UID 1000 is the
+# `node` user of the base image; the numeric id resolves on any host.
+USER 1000
 
 # `docker run udondan/marktguru <command>` runs the CLI; without a command the
 # image starts the MCP server, which is what the Docker MCP Toolkit expects.
