@@ -34,6 +34,12 @@ for hook in .githooks/*; do
   ln -sf "../../.githooks/$name" "$hooks/$name"
   echo "installed $hooks/$name"
 done
+# Git ignores the hooks directory when core.hooksPath is set. The hooks then
+# only run if the hooks in that path call the ones installed here.
+path="$(git config --get core.hooksPath || true)"
+if [ -n "$path" ]; then
+  echo "note: core.hooksPath is set to $path; the installed hooks run only if the hooks there call $hooks/<name>" >&2
+fi
 """
 
 [tasks.clean]

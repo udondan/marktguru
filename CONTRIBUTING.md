@@ -21,7 +21,9 @@ mise run hooks   # symlinks .githooks/* into the shared hooks directory
 The hook checks what CI checks quickly. It needs [mise](https://mise.jdx.dev),
 [jq](https://jqlang.org/download/) and
 [qlty](https://docs.qlty.sh/cli/quickstart), and `mise run install` done.
-A missing tool aborts the hook with a link to its installation.
+A missing tool aborts the hook with a link to its installation. Git ignores
+the installed hooks if `core.hooksPath` is set; `mise run hooks` then prints a
+note, and the hooks in that path must call the ones in the hooks directory.
 
 - `pre-commit` runs ESLint (after a build, like `mise run eslint`),
   markdownlint-cli2 in the version of the CI action, the check that `mcpName`
