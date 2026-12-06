@@ -21,6 +21,21 @@ run = "bun install --frozen-lockfile"
 description = "Compile TypeScript to dist/"
 run = "bun run build"
 
+# The hooks directory is shared by all worktrees; the links point to the main
+# checkout's copies of the scripts. Never set core.hooksPath, it switches off
+# the global hooks.
+[tasks.hooks]
+description = "Install the git hooks from .githooks as symlinks"
+run = """
+hooks="$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
+mkdir -p "$hooks"
+for hook in .githooks/*; do
+  name="$(basename "$hook")"
+  ln -sf "../../.githooks/$name" "$hooks/$name"
+  echo "installed $hooks/$name"
+done
+"""
+
 [tasks.clean]
 description = "Remove node_modules and dist"
 run = "rm -rf node_modules dist"

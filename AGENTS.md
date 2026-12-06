@@ -4,6 +4,9 @@ Instructions for coding agents. `CLAUDE.md` is a symlink to this file.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before you change anything: its rules for setup, tests and commits apply to agents too.
 
+Run `mise run hooks` before your first commit, and never bypass the git hooks
+with `--no-verify`. [CONTRIBUTING.md](CONTRIBUTING.md) explains what they check.
+
 Guidance for coding agents working in this repository.
 
 ## Architecture
