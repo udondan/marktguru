@@ -12,6 +12,30 @@ mise install
 mise run install   # bun install --frozen-lockfile
 ```
 
+Install the git hooks once per clone, before your first commit:
+
+```sh
+mise run hooks   # symlinks .githooks/* into the shared hooks directory
+```
+
+The hook checks what CI checks quickly. It needs [mise](https://mise.jdx.dev),
+[jq](https://jqlang.org/download/) and
+[qlty](https://docs.qlty.sh/cli/quickstart), and `mise run install` done.
+A missing tool aborts the hook with a link to its installation. Git ignores
+the installed hooks if `core.hooksPath` is set; `mise run hooks` then prints a
+note, and the hooks in that path must call the ones in the hooks directory.
+
+- `pre-commit` runs ESLint (after a build, like `mise run eslint`),
+  markdownlint-cli2 in the version of the CI action, the check that `mcpName`
+  in `package.json` equals `name` in `server.json`, `qlty check --all` and
+  the gate on new `qlty` smells compared to `origin/main`. When the commit
+  changes `.github/` or `mise.toml`, it also runs actionlint and
+  `zizmor --offline`.
+
+The tests, the live tests, the Docker build and the MCP Registry validation
+are not part of the hook. Run `mise run test` yourself, CI runs the rest.
+Never bypass the hooks with `--no-verify`.
+
 Run the CLI from a checkout:
 
 ```sh
@@ -40,7 +64,7 @@ CI also runs these, and all of them must report nothing:
 ```sh
 qlty check --all        # plugins of .qlty/qlty.toml
 qlty smells --all       # complexity, nesting, duplication
-bunx markdownlint-cli2  # every Markdown file except CHANGELOG.md
+bunx markdownlint-cli2@0.24.2  # every Markdown file except CHANGELOG.md
 ```
 
 On pull requests, `qlty smells` fails on new smells compared to `main`. The
