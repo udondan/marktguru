@@ -23,12 +23,27 @@ if [ ! -d node_modules ]; then
 fi
 
 # Like the eslint job of CI: the tests take their types from dist/, so build first.
-bun run build >/dev/null
+# tsc writes its errors to stdout, so print the output only if the build fails.
+if ! build_report=$(bun run build 2>&1); then
+    echo "$build_report" >&2
+    exit 1
+fi
 bunx eslint .
+
+# Like the lint-tools step of CI (TDQS of the MCP tool descriptions, warnings
+# fail), on the dist/ built above.
+if ! tools_report=$(bun run lint:tools 2>&1); then
+    echo "$tools_report" >&2
+    exit 1
+fi
 
 # The version of markdownlint-cli2 that DavidAnson/markdownlint-cli2-action
 # v25.1.0 of CI bundles. Files and rules come from .markdownlint-cli2.yaml.
-bunx markdownlint-cli2@0.24.2
+# Offline: `mise run hooks` puts it into the npm cache.
+if ! npx --offline markdownlint-cli2@0.24.2; then
+    echo "if markdownlint-cli2 is not in the npm cache, run mise run hooks" >&2
+    exit 1
+fi
 
 # Like the mcp-registry job: the registry rejects a package whose mcpName
 # differs from the server name. (mcp-publisher validate needs the network.)

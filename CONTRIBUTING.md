@@ -25,8 +25,10 @@ A missing tool aborts the hook with a link to its installation. Git ignores
 the installed hooks if `core.hooksPath` is set; `mise run hooks` then prints a
 note, and the hooks in that path must call the ones in the hooks directory.
 
-- `pre-commit` runs ESLint (after a build, like `mise run eslint`),
-  markdownlint-cli2 in the version of the CI action, the check that `mcpName`
+- `pre-commit` builds `dist/` (a type error blocks the commit and is
+  printed), runs ESLint, the TDQS lint of the MCP tool descriptions (like
+  `mise run lint-tools`), markdownlint-cli2 in the version of the CI action
+  (offline, from the npm cache that `mise run hooks` fills), the check that `mcpName`
   in `package.json` equals `name` in `server.json`, `qlty check --all` and
   the gate on new `qlty` smells compared to `origin/main`. When the commit
   changes `.github/` or `mise.toml`, it also runs actionlint and
