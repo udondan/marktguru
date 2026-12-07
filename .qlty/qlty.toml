@@ -41,7 +41,7 @@ exclude_patterns = [
   "**/templates/**",
   "**/testdata/**",
   "**/vendor/**",
-  "**/.claude/**",
+  ".claude/**",
   # release-please owns the changelog; it is also excluded from the markdown job.
   "CHANGELOG.md",
 ]
