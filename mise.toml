@@ -25,8 +25,16 @@ run = "bun run build"
 # checkout's copies of the scripts. Never set core.hooksPath, it switches off
 # the global hooks.
 [tasks.hooks]
-description = "Install the git hooks from .githooks as symlinks"
+description = "Install the git hooks from .githooks as symlinks and cache their tools"
 run = """
+# The pre-commit hook runs markdownlint-cli2 offline, from the npm cache.
+# --help exits with 2, anything else means the download failed.
+status=0
+npx --yes markdownlint-cli2@0.24.2 --help >/dev/null || status=$?
+if [ "$status" -ne 2 ]; then
+  echo "could not cache markdownlint-cli2@0.24.2 (exit $status)" >&2
+  exit 1
+fi
 hooks="$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
 mkdir -p "$hooks"
 for hook in .githooks/*; do
