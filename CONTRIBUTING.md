@@ -18,6 +18,8 @@ Install the git hooks once per clone, before your first commit:
 mise run hooks   # symlinks .githooks/* into the shared hooks directory
 ```
 
+Run it again in the main checkout after a hook was added.
+
 The hook checks what CI checks quickly. It needs [mise](https://mise.jdx.dev),
 [jq](https://jqlang.org/download/) and
 [qlty](https://docs.qlty.sh/cli/quickstart), and `mise run install` done.
