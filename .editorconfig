@@ -1,5 +1,0 @@
-# Shell scripts use two-space indentation, matching the rest of the project
-# (Prettier formats everything else with two spaces). shfmt reads this.
-[*.sh]
-indent_style = space
-indent_size = 2

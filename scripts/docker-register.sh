@@ -12,7 +12,7 @@ echo "Adding the server to the Docker MCP Toolkit profile $profile"
 mkdir -p "$catalogs"
 cp docker-mcp.yml "$catalogs/marktguru.yml"
 if docker mcp profile show "$profile" >/dev/null 2>&1; then
-  docker mcp profile server add "$profile" --server "$server"
+	docker mcp profile server add "$profile" --server "$server"
 else
-  docker mcp profile create --name "$profile" --id "$profile" --server "$server"
+	docker mcp profile create --name "$profile" --id "$profile" --server "$server"
 fi

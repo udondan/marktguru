@@ -93,23 +93,16 @@ name = "yamllint"
 [[plugin]]
 name = "markdownlint"
 
-# Standalone shell scripts under .github/scripts and scripts/
+# Shell scripts under .github/scripts and scripts/, and the git hooks
 [[plugin]]
 name = "shellcheck"
 
 [[plugin]]
 name = "shfmt"
 
-# shfmt ignores .editorconfig once it gets a formatting flag (qlty passes -s),
-# so its indent default of tabs would apply. Pin two-space indentation to match
-# the rest of the project.
-[plugins.definitions.shfmt.drivers.format]
-script = "shfmt -w -s -i 2 ${target}"
-success_codes = [0]
-output = "rewrite"
-cache_results = true
-batch = true
-driver_type = "formatter"
+# qlty doesn't detect the git hooks by their shebang, so list them by path.
+[file_types.shell]
+globs = ["*.sh", "*.bash", ".githooks/*"]
 
 # Dockerfile
 [[plugin]]
