@@ -1,0 +1,106 @@
+[tools]
+# Runtime and package manager. The only place for these versions: the workflows
+# install them with jdx/mise-action.
+node = "26"
+bun = "1.4.5"
+# Workflow linting in test.yml
+actionlint = "1.7.12"
+# The runner's own shellcheck is older and reports differently. actionlint runs it over every `run:` block.
+shellcheck = "0.12.0"
+zizmor = "1.33.1"
+# The `docker mcp` plugin for the Docker CI job. Docker Desktop ships its own.
+"github:docker/mcp-gateway" = "0.44.3"
+
+# `mise tasks` lists the tasks, `mise run <task> [args]` runs one, arguments
+# go to the task's command. CI runs the same tasks.
+[tasks.install]
+description = "Install the dependencies exactly as locked"
+run = "bun install --frozen-lockfile"
+
+[tasks.build]
+description = "Compile TypeScript to dist/"
+run = "bun run build"
+
+# The hooks directory is shared by all worktrees; the links point to the main
+# checkout's copies of the scripts. Never set core.hooksPath, it switches off
+# the global hooks.
+[tasks.hooks]
+description = "Install the git hooks from .githooks as symlinks and cache their tools"
+run = """
+# The pre-commit hook runs markdownlint-cli2 offline, from the npm cache.
+# --help exits with 2, anything else means the download failed.
+status=0
+npx --yes markdownlint-cli2@0.24.2 --help >/dev/null || status=$?
+if [ "$status" -ne 2 ]; then
+  echo "could not cache markdownlint-cli2@0.24.2 (exit $status)" >&2
+  exit 1
+fi
+hooks="$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
+mkdir -p "$hooks"
+for hook in .githooks/*; do
+  name="$(basename "$hook")"
+  ln -sf "../../.githooks/$name" "$hooks/$name"
+  echo "installed $hooks/$name"
+  # The relative link assumes the git directory is <checkout>/.git, which a
+  # separate git directory (git init --separate-git-dir) breaks.
+  if [ ! -x "$hooks/$name" ]; then
+    echo "warning: $hooks/$name does not resolve to an executable file; the hook will not run (a separate git directory, or the main checkout lacks .githooks/$name)" >&2
+  fi
+done
+# Git ignores the hooks directory when core.hooksPath is set. The hooks then
+# only run if the hooks in that path call the ones installed here.
+path="$(git config --get core.hooksPath || true)"
+if [ -n "$path" ]; then
+  echo "note: core.hooksPath is set to $path; the installed hooks run only if the hooks there call $hooks/<name>" >&2
+fi
+"""
+
+[tasks.clean]
+description = "Remove node_modules and dist"
+run = "rm -rf node_modules dist"
+
+[tasks.test]
+description = "Build, then run all tests under c8, including the live tests"
+run = "bun run test"
+
+[tasks.test-unit]
+description = "Build, then run the tests under c8 without the live tests"
+run = "bun run test:unit"
+
+# The tests take their types from the declarations in dist/.
+[tasks.eslint]
+description = "Build, then lint with ESLint"
+depends = ["build"]
+run = "bunx eslint ."
+
+# The deterministic checks of Glama's Tool Definition Quality Score (TDQS)
+# for the tools of the built MCP server. Warnings fail. Arguments go to
+# `tdqs lint`, CI passes `--format markdown --output tdqs.md`.
+[tasks.lint-tools]
+description = "Build, then lint the MCP tool descriptions (TDQS)"
+depends = ["build"]
+run = "bun run lint:tools"
+
+[tasks.format]
+description = "Format all files with Prettier"
+run = "bunx prettier --write ."
+
+[tasks.validate-package]
+description = "Pack the package and check that the tarball has every file"
+run = "scripts/validate-package.sh"
+
+# The image takes the compiled dist/, it doesn't compile TypeScript itself.
+[tasks.docker-build]
+description = "Build, then build the Docker image udondan/marktguru"
+depends = ["build"]
+run = "docker build -t udondan/marktguru ."
+
+# The argument is the profile, default marktguru: `mise run docker-register ci`.
+[tasks.docker-register]
+description = "Add the server to a Docker MCP Toolkit profile, created if missing"
+run = "scripts/docker-register.sh"
+
+[tasks.docker]
+description = "Build the image and add it to the Docker MCP Toolkit profile marktguru"
+depends = ["docker-build"]
+run = "scripts/docker-register.sh"
