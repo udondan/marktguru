@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.2](https://github.com/udondan/marktguru/compare/v1.4.1...v1.4.2) (2026-12-21)
+
+
+### Dependencies
+
+* **deps:** update dependency @modelcontextprotocol/sdk to v1.32.3 ([#205](https://github.com/udondan/marktguru/issues/205)) ([8c450dd](https://github.com/udondan/marktguru/commit/8c450dd881dfbcc10c57a116e2f8f80561b50899))
+
 ## [1.4.1](https://github.com/udondan/marktguru/compare/v1.4.0...v1.4.1) (2026-12-02)
 
 
