@@ -106,7 +106,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js and Bun
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           install_args: node bun # versions from mise.toml
           cache: false
@@ -169,7 +169,7 @@ jobs:
       # The image takes the compiled dist/, it doesn't compile TypeScript itself.
       - name: Set up Node.js and Bun
         if: steps.existing.outputs.digest == ''
-        uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           install_args: node bun # versions from mise.toml
           cache: false
