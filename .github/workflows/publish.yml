@@ -227,6 +227,8 @@ jobs:
 
   # The page on Docker Hub has its own file, DOCKERHUB.md, written for people
   # who use the image. Needs a token with the Read, Write, Delete scope.
+  # Taken from the revision of the workflow, not from the tag: started by hand,
+  # that is main, so older releases without the file get the current page.
   docker-description:
     name: Docker Hub description
     needs: docker
@@ -241,7 +243,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
-          ref: ${{ env.TAG }}
           fetch-depth: 1
           persist-credentials: false
 
