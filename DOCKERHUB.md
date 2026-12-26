@@ -107,7 +107,7 @@ The profile keeps the image at the version it had when it was added; run
 | `MARKTGURU_SERVE_TOKEN` | Token for `serve` on an address other than loopback, at least 32 characters     |
 
 All are optional. `~/.marktguru/config.json` of the host is not visible inside the container, so set the country and ZIP
-code with these variables. Each MCP search and each command can override them.
+code with these variables. Each MCP search can override both, a CLI search only the ZIP code (`--zip`).
 
 ## Commands
 
@@ -130,10 +130,11 @@ Inside a container, `serve` must listen on all addresses, which needs a token:
 
 ```bash
 export MARKTGURU_SERVE_TOKEN="$(openssl rand -hex 32)"
-docker run --rm -p 127.0.0.1:3000:3000 -e MARKTGURU_SERVE_TOKEN -e MARKTGURU_COUNTRY=de \
+docker run --rm -d --name marktguru-api -p 127.0.0.1:3000:3000 -e MARKTGURU_SERVE_TOKEN -e MARKTGURU_COUNTRY=de \
   udondan/marktguru serve --host 0.0.0.0
 
 curl -H "Authorization: Bearer $MARKTGURU_SERVE_TOKEN" 'http://127.0.0.1:3000/search?q=milch&limit=5'
+docker stop marktguru-api
 ```
 
 `GET /search` takes `q` (required), `limit`, `zip` and `retailer` and returns the same JSON as `search raw --json-full`.

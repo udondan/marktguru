@@ -280,7 +280,7 @@ The images are signed with [cosign](https://github.com/sigstore/cosign)
 
 ```bash
 cosign verify udondan/marktguru:latest \
-  --certificate-identity-regexp '^https://github.com/udondan/marktguru/' \
+  --certificate-identity-regexp '^https://github\.com/udondan/marktguru/\.github/workflows/publish\.yml@refs/(tags/v|heads/main$)' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
