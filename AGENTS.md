@@ -90,4 +90,18 @@ definition for the Docker MCP Toolkit, `mise run docker-register [<profile>]`
 adds it to a profile. The `docker` CI job builds the image and lists its tools
 through the gateway; `publish.yml` pushes `udondan/marktguru` multi-arch to
 Docker Hub on release (environment `docker-hub`, secret `DOCKERHUB_TOKEN`,
-variable `DOCKERHUB_USERNAME`) and signs it keyless with cosign.
+variable `DOCKERHUB_USERNAME`), signs it keyless with cosign and sets the
+Docker Hub description from `DOCKERHUB.md`. Started by hand with the input
+`tag`, it finishes a release whose run failed and skips what is published
+already.
+
+## Documentation
+
+- When a change touches what the docs describe, update every document that
+  describes it in the same change: README.md, SECURITY.md,
+  skills/marktguru-grocery-deals/SKILL.md and DOCKERHUB.md (see
+  CONTRIBUTING.md).
+- DOCKERHUB.md is the page on Docker Hub, set by the publish workflow on
+  every release. Keep its quick start, variables, MCP tool, commands and tags
+  in step with the README. Docker Hub takes at most 25,000 bytes, and every
+  link must be an absolute URL.
