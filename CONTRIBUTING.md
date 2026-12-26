@@ -158,6 +158,13 @@ use.
 to a command or flag updates both. The skill's directory name must match the
 `name` in its frontmatter.
 
+`DOCKERHUB.md` is the page of the image on Docker Hub. The publish workflow
+sets it on every release. A change to the commands, the MCP tool, the
+environment variables or the image tags updates it too. Docker Hub takes at
+most 25,000 bytes, and every link and image needs an absolute URL. `SECURITY.md`
+describes what the tool sends and stores and how to verify a release; keep it
+in step with such changes as well.
+
 ## Commits
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org).
@@ -177,4 +184,12 @@ checks it.
 release-please opens a release pull request on every push to `main`. Every
 Monday at 09:00 UTC, the Schedule Release Automerge workflow enables auto-merge
 on it. The release tag then publishes the package to npm with provenance, the
-Docker image to Docker Hub and the server to the MCP Registry.
+Docker image to Docker Hub with its description and the server to the MCP
+Registry.
+
+When a publish run fails, fix the cause on `main` and start the Publish
+packages workflow by hand with the release tag as input `tag`
+(`gh workflow run publish.yml --ref main -f tag=v1.2.3`). Re-running the tag's
+run would use the workflow file of the tag. The run skips what is published
+already: the version on npm, the image on Docker Hub (version tags are never
+pushed again) and the version in the MCP Registry.

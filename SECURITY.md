@@ -61,10 +61,11 @@ npm audit signatures
 ```
 
 The Docker image `udondan/marktguru` is signed keyless with cosign by the
-publish workflow:
+publish workflow, which runs for the release tag or, when a release is
+finished by hand, from `main`:
 
 ```sh
 cosign verify udondan/marktguru:<version> \
-  --certificate-identity-regexp '^https://github\.com/udondan/marktguru/\.github/workflows/publish\.yml@refs/tags/v' \
+  --certificate-identity-regexp '^https://github\.com/udondan/marktguru/\.github/workflows/publish\.yml@refs/(tags/v|heads/main$)' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
